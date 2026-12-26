@@ -6,12 +6,15 @@ from typing import Annotated
 
 from fastapi import (
     APIRouter,
+    Depends,
     File,
     HTTPException,
     UploadFile,
 )
 
+from api.deps.auth import get_current_user
 from core.logger import logger
+from models.user import User
 from models.response_models import GenericResponse
 from services.document_service import document_service
 
@@ -31,6 +34,7 @@ router = APIRouter(
 )
 async def upload_pdfs(
     files: Annotated[list[UploadFile], File(...)],
+    current_user: User = Depends(get_current_user),
 ):
     """
     Upload one or more PDF documents.
@@ -44,11 +48,11 @@ async def upload_pdfs(
 
         for file in files:
 
-            documents = await document_service.process_pdf(
-                file
+            documents, saved_filename = await document_service.process_pdf(
+                file, current_user.id
             )
 
-            uploaded_files.append(file.filename)
+            uploaded_files.append(saved_filename)
 
             total_chunks += len(documents)
 
@@ -65,8 +69,8 @@ async def upload_pdfs(
                     uploaded_files
                 ),
                 "chunks_created": total_chunks,
-                "vector_documents": document_service.list_vector_documents(),
-                "statistics": document_service.vector_statistics(),
+                "vector_documents": document_service.list_vector_documents(current_user.id),
+                "statistics": document_service.vector_statistics(current_user.id),
             },
         )
 
@@ -90,6 +94,7 @@ async def upload_pdfs(
 )
 async def upload_images(
     files: Annotated[list[UploadFile], File(...)],
+    current_user: User = Depends(get_current_user),
 ):
     """
     Upload one or more images.
@@ -103,15 +108,11 @@ async def upload_images(
 
         for file in files:
 
-            documents = (
-                await document_service.process_image(
-                    file
-                )
+            documents, saved_filename = await document_service.process_image(
+                file, current_user.id
             )
 
-            uploaded_files.append(
-                file.filename
-            )
+            uploaded_files.append(saved_filename)
 
             total_chunks += len(
                 documents
@@ -130,8 +131,8 @@ async def upload_images(
                     uploaded_files
                 ),
                 "chunks_created": total_chunks,
-                "vector_documents": document_service.list_vector_documents(),
-                "statistics": document_service.vector_statistics(),
+                "vector_documents": document_service.list_vector_documents(current_user.id),
+                "statistics": document_service.vector_statistics(current_user.id),
             },
         )
 
@@ -153,7 +154,9 @@ async def upload_images(
     "/pdfs",
     response_model=GenericResponse,
 )
-async def list_uploaded_pdfs():
+async def list_uploaded_pdfs(
+    current_user: User = Depends(get_current_user),
+):
     """
     List uploaded PDF documents.
     """
@@ -162,7 +165,7 @@ async def list_uploaded_pdfs():
         success=True,
         message="Uploaded PDFs.",
         data={
-            "documents": document_service.list_uploaded_pdfs(),
+            "documents": document_service.list_uploaded_pdfs(current_user.id),
         },
     )
 
@@ -175,7 +178,9 @@ async def list_uploaded_pdfs():
     "/images",
     response_model=GenericResponse,
 )
-async def list_uploaded_images():
+async def list_uploaded_images(
+    current_user: User = Depends(get_current_user),
+):
     """
     List uploaded images.
     """
@@ -184,7 +189,7 @@ async def list_uploaded_images():
         success=True,
         message="Uploaded Images.",
         data={
-            "images": document_service.list_uploaded_images(),
+            "images": document_service.list_uploaded_images(current_user.id),
         },
     )
 
@@ -197,7 +202,9 @@ async def list_uploaded_images():
     "/documents",
     response_model=GenericResponse,
 )
-async def list_vector_documents():
+async def list_vector_documents(
+    current_user: User = Depends(get_current_user),
+):
     """
     List documents stored in ChromaDB.
     """
@@ -206,7 +213,7 @@ async def list_vector_documents():
         success=True,
         message="Indexed documents.",
         data={
-            "documents": document_service.list_vector_documents(),
+            "documents": document_service.list_vector_documents(current_user.id),
         },
     )
 
@@ -221,6 +228,7 @@ async def list_vector_documents():
 )
 async def delete_document(
     filename: str,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Delete a document from ChromaDB and backend upload storage.
@@ -229,7 +237,7 @@ async def delete_document(
     try:
 
         deletion = document_service.delete_document(
-            filename
+            filename, current_user.id
         )
 
         message = (
@@ -244,7 +252,7 @@ async def delete_document(
             data={
                 "deleted_chunks": deletion["deleted_chunks"],
                 "deleted_file": deletion["deleted_file"],
-                "remaining_documents": document_service.list_vector_documents(),
+                "remaining_documents": document_service.list_vector_documents(current_user.id),
             },
         )
 
@@ -273,7 +281,9 @@ async def delete_document(
     "/statistics",
     response_model=GenericResponse,
 )
-async def vector_statistics():
+async def vector_statistics(
+    current_user: User = Depends(get_current_user),
+):
     """
     Returns ChromaDB statistics.
     """
@@ -281,5 +291,5 @@ async def vector_statistics():
     return GenericResponse(
         success=True,
         message="Vector database statistics.",
-        data=document_service.vector_statistics(),
+        data=document_service.vector_statistics(current_user.id),
     )

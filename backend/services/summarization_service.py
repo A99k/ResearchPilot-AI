@@ -39,6 +39,7 @@ class SummarizationService:
     def _generate(
         self,
         filename: str,
+        user_id: int,
         prompt_template: str,
         system_prompt: str = "You are an AI Research Assistant.",
     ) -> str:
@@ -51,7 +52,7 @@ class SummarizationService:
         )
 
         context = self.retriever.get_document_context(
-            filename
+            filename, user_id
         )
 
         if not context.strip():
@@ -74,10 +75,12 @@ class SummarizationService:
     def summarize(
         self,
         filename: str,
+        user_id: int,
     ) -> Dict:
 
         summary = self._generate(
             filename,
+            user_id,
             SUMMARY_PROMPT,
         )
 
@@ -91,10 +94,12 @@ class SummarizationService:
     def executive_summary(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             EXECUTIVE_SUMMARY_PROMPT,
         )
 
@@ -103,10 +108,12 @@ class SummarizationService:
     def key_findings(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             KEY_FINDINGS_PROMPT,
         )
 
@@ -115,10 +122,12 @@ class SummarizationService:
     def methodology(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             METHODOLOGY_PROMPT,
         )
 
@@ -127,10 +136,12 @@ class SummarizationService:
     def limitations(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             LIMITATIONS_PROMPT,
         )
 
@@ -139,10 +150,12 @@ class SummarizationService:
     def future_work(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             FUTURE_WORK_PROMPT,
         )
 
@@ -151,10 +164,12 @@ class SummarizationService:
     def contribution(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             CONTRIBUTION_PROMPT,
         )
 
@@ -163,10 +178,12 @@ class SummarizationService:
     def abstract(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             ABSTRACT_PROMPT,
         )
 
@@ -175,10 +192,12 @@ class SummarizationService:
     def one_line_summary(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             ONE_LINE_SUMMARY_PROMPT,
         )
 
@@ -187,10 +206,12 @@ class SummarizationService:
     def tldr(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             TLDR_PROMPT,
         )
 
@@ -199,6 +220,7 @@ class SummarizationService:
     def generate_all(
         self,
         filename: str,
+        user_id: int,
     ) -> Dict:
         """
         Generate all available summaries in one API call.
@@ -210,15 +232,15 @@ class SummarizationService:
 
         return {
             "filename": filename,
-            "executive_summary": self.executive_summary(filename),
-            "key_findings": self.key_findings(filename),
-            "methodology": self.methodology(filename),
-            "limitations": self.limitations(filename),
-            "future_work": self.future_work(filename),
-            "contribution": self.contribution(filename),
-            "abstract": self.abstract(filename),
-            "one_line_summary": self.one_line_summary(filename),
-            "tldr": self.tldr(filename),
+            "executive_summary": self.executive_summary(filename, user_id),
+            "key_findings": self.key_findings(filename, user_id),
+            "methodology": self.methodology(filename, user_id),
+            "limitations": self.limitations(filename, user_id),
+            "future_work": self.future_work(filename, user_id),
+            "contribution": self.contribution(filename, user_id),
+            "abstract": self.abstract(filename, user_id),
+            "one_line_summary": self.one_line_summary(filename, user_id),
+            "tldr": self.tldr(filename, user_id),
         }
 
     # ------------------------------------------------------------------

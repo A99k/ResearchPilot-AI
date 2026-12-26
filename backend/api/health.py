@@ -64,15 +64,22 @@ async def summarization_health():
 
 # ---------------------------------------------------------------------------
 
-@router.get(
-    "/vectordb",
-)
+@router.get("/vectordb")
 async def vectordb_health():
-    """
-    ChromaDB Health.
-    """
+    """ChromaDB service health without exposing tenant statistics."""
 
-    return chroma_manager.get_collection_statistics()
+    try:
+        chroma_manager._initialize()
+        return {
+            "service": "ChromaDB",
+            "status": "Running",
+            "collection": chroma_manager.COLLECTION_NAME,
+        }
+    except Exception:
+        return {
+            "service": "ChromaDB",
+            "status": "Unavailable",
+        }
 
 
 # ---------------------------------------------------------------------------

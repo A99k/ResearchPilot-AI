@@ -141,6 +141,38 @@ class Settings:
         )
     )
 
+    # ==========================
+    # Authentication & Database
+    # ==========================
+
+    DB_HOST = os.getenv("DB_HOST", "127.0.0.1")
+    DB_PORT = int(os.getenv("DB_PORT", "5432"))
+    DB_NAME = os.getenv("DB_NAME", "researchpilot")
+    DB_USER = os.getenv("DB_USER", "researchpilot_app")
+    DB_PASSWORD = os.getenv("DB_PASSWORD", "")
+
+    JWT_SECRET_KEY = os.getenv("JWT_SECRET_KEY", "")
+    JWT_ALGORITHM = os.getenv("JWT_ALGORITHM", "HS256")
+
+    ACCESS_TOKEN_EXPIRE_MINUTES = int(
+        os.getenv("ACCESS_TOKEN_EXPIRE_MINUTES", "30")
+    )
+
+    AUTH_COOKIE_SECURE = (
+        os.getenv("AUTH_COOKIE_SECURE", "false").lower() == "true"
+    )
+
+    FRONTEND_ORIGINS = [
+        origin.strip()
+        for origin in os.getenv(
+            "FRONTEND_ORIGINS",
+            "http://localhost:3000,http://127.0.0.1:3000,http://localhost:3001",
+        ).split(",")
+        if origin.strip()
+    ]
+
+
+
 
 settings = Settings()
 

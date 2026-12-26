@@ -2,9 +2,11 @@
 File: backend/api/query.py
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from api.deps.auth import get_current_user
 from core.logger import logger
+from models.user import User
 from models.request_models import (
     QueryRequest,
     SearchDocumentRequest,
@@ -28,6 +30,7 @@ router = APIRouter(
 )
 async def query_documents(
     request: QueryRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Query all indexed documents.
@@ -42,6 +45,7 @@ async def query_documents(
         response = rag_service.query(
             question=request.question,
             top_k=request.top_k,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -70,6 +74,7 @@ async def query_documents(
 )
 async def query_single_document(
     request: SearchDocumentRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Query a single uploaded document.
@@ -85,6 +90,7 @@ async def query_single_document(
             filename=request.filename,
             question=request.question,
             top_k=request.top_k,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -113,6 +119,7 @@ async def query_single_document(
 )
 async def retrieve_chunks(
     request: QueryRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Retrieve relevant chunks without generating an answer.
@@ -125,6 +132,7 @@ async def retrieve_chunks(
         documents = rag_service.retrieve_only(
             question=request.question,
             top_k=request.top_k,
+            user_id=current_user.id,
         )
 
         chunks = []

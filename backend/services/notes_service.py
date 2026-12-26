@@ -41,6 +41,7 @@ class NotesService:
     def _generate(
         self,
         filename: str,
+        user_id: int,
         prompt_template: str,
         system_prompt: str = "You are an AI Tutor and Research Assistant.",
     ) -> str:
@@ -53,7 +54,7 @@ class NotesService:
         )
 
         context = self.retriever.get_document_context(
-            filename
+            filename, user_id
         )
 
         if not context.strip():
@@ -76,10 +77,12 @@ class NotesService:
     def generate_notes(
         self,
         filename: str,
+        user_id: int,
     ) -> Dict:
 
         notes = self._generate(
             filename,
+            user_id,
             NOTES_PROMPT,
         )
 
@@ -93,10 +96,12 @@ class NotesService:
     def short_notes(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             SHORT_NOTES_PROMPT,
         )
 
@@ -105,10 +110,12 @@ class NotesService:
     def detailed_notes(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             DETAILED_NOTES_PROMPT,
         )
 
@@ -117,10 +124,12 @@ class NotesService:
     def flashcards(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             FLASHCARD_PROMPT,
         )
 
@@ -129,10 +138,12 @@ class NotesService:
     def interview_questions(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             INTERVIEW_QUESTIONS_PROMPT,
         )
 
@@ -141,10 +152,12 @@ class NotesService:
     def viva_questions(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             VIVA_PROMPT,
         )
 
@@ -153,10 +166,12 @@ class NotesService:
     def mcqs(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             MCQ_PROMPT,
         )
 
@@ -165,10 +180,12 @@ class NotesService:
     def revision_notes(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             REVISION_PROMPT,
         )
 
@@ -177,10 +194,12 @@ class NotesService:
     def cheat_sheet(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             CHEAT_SHEET_PROMPT,
         )
 
@@ -189,10 +208,12 @@ class NotesService:
     def mind_map(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             MINDMAP_PROMPT,
         )
 
@@ -201,10 +222,12 @@ class NotesService:
     def faqs(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             FAQ_PROMPT,
         )
 
@@ -213,10 +236,12 @@ class NotesService:
     def exam_preparation(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             EXAM_PREPARATION_PROMPT,
         )
 
@@ -225,10 +250,12 @@ class NotesService:
     def concept_explanation(
         self,
         filename: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             filename,
+            user_id,
             CONCEPT_EXPLANATION_PROMPT,
         )
 
@@ -237,6 +264,7 @@ class NotesService:
     def generate_by_type(
         self,
         filename: str,
+        user_id: int,
         note_type: str,
     ) -> Dict:
         """
@@ -282,7 +310,7 @@ class NotesService:
         return {
             "filename": filename,
             "note_type": note_type,
-            "content": mapping[note_type](filename),
+            "content": mapping[note_type](filename, user_id),
         }
 
     # ------------------------------------------------------------------
@@ -290,6 +318,7 @@ class NotesService:
     def generate_all(
         self,
         filename: str,
+        user_id: int,
     ) -> Dict:
         """
         Generate every note type.
@@ -304,40 +333,40 @@ class NotesService:
             "filename": filename,
 
             "short_notes":
-                self.short_notes(filename),
+                self.short_notes(filename, user_id),
 
             "detailed_notes":
-                self.detailed_notes(filename),
+                self.detailed_notes(filename, user_id),
 
             "flashcards":
-                self.flashcards(filename),
+                self.flashcards(filename, user_id),
 
             "interview_questions":
-                self.interview_questions(filename),
+                self.interview_questions(filename, user_id),
 
             "viva_questions":
-                self.viva_questions(filename),
+                self.viva_questions(filename, user_id),
 
             "mcqs":
-                self.mcqs(filename),
+                self.mcqs(filename, user_id),
 
             "revision_notes":
-                self.revision_notes(filename),
+                self.revision_notes(filename, user_id),
 
             "cheat_sheet":
-                self.cheat_sheet(filename),
+                self.cheat_sheet(filename, user_id),
 
             "mind_map":
-                self.mind_map(filename),
+                self.mind_map(filename, user_id),
 
             "faqs":
-                self.faqs(filename),
+                self.faqs(filename, user_id),
 
             "exam_preparation":
-                self.exam_preparation(filename),
+                self.exam_preparation(filename, user_id),
 
             "concept_explanation":
-                self.concept_explanation(filename),
+                self.concept_explanation(filename, user_id),
 
         }
 

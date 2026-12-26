@@ -98,6 +98,7 @@ class ChunkManager:
         self,
         pages: List[Dict],
         filename: str,
+        user_id: int,
     ) -> List[Document]:
         """
         Creates chunks from a page-wise extracted PDF.
@@ -134,6 +135,7 @@ class ChunkManager:
                 "source": filename,
                 "page": page["page"],
                 "document_type": "pdf",
+                "user_id": user_id,
             }
 
             page_chunks = self.create_chunks(

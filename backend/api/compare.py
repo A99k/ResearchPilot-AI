@@ -2,9 +2,11 @@
 File: backend/api/compare.py
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
 from core.logger import logger
+from api.deps.auth import get_current_user
+from models.user import User
 from models.request_models import CompareRequest
 from models.response_models import AIResponse
 from services.compare_service import compare_service
@@ -25,6 +27,7 @@ router = APIRouter(
 )
 async def compare_documents(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Compare two research papers.
@@ -35,6 +38,7 @@ async def compare_documents(
         response = compare_service.compare(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -63,6 +67,7 @@ async def compare_documents(
 )
 async def similarities(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -70,6 +75,7 @@ async def similarities(
         response = compare_service.similarities(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -102,6 +108,7 @@ async def similarities(
 )
 async def differences(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -109,6 +116,7 @@ async def differences(
         response = compare_service.differences(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -141,6 +149,7 @@ async def differences(
 )
 async def methodology(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -148,6 +157,7 @@ async def methodology(
         response = compare_service.methodology(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -180,6 +190,7 @@ async def methodology(
 )
 async def results(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -187,6 +198,7 @@ async def results(
         response = compare_service.results(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -219,6 +231,7 @@ async def results(
 )
 async def advantages_limitations(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -226,6 +239,7 @@ async def advantages_limitations(
         response = compare_service.advantages_limitations(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -258,6 +272,7 @@ async def advantages_limitations(
 )
 async def best_paper(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -265,6 +280,7 @@ async def best_paper(
         response = compare_service.best_paper(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -297,6 +313,7 @@ async def best_paper(
 )
 async def technical(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -304,6 +321,7 @@ async def technical(
         response = compare_service.technical_comparison(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -336,6 +354,7 @@ async def technical(
 )
 async def comparison_table(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -343,6 +362,7 @@ async def comparison_table(
         response = compare_service.comparison_table(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -375,6 +395,7 @@ async def comparison_table(
 )
 async def generate_complete_comparison(
     request: CompareRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
@@ -382,6 +403,7 @@ async def generate_complete_comparison(
         response = compare_service.generate_all(
             document_1=request.document_1,
             document_2=request.document_2,
+            user_id=current_user.id,
         )
 
         return AIResponse(

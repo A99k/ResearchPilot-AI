@@ -2,9 +2,11 @@
 File: backend/api/notes.py
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, HTTPException, Depends
 
 from core.logger import logger
+from api.deps.auth import get_current_user
+from models.user import User
 from models.request_models import NotesRequest
 from models.response_models import AIResponse
 from services.notes_service import notes_service
@@ -25,6 +27,7 @@ router = APIRouter(
 )
 async def generate_notes(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Generate notes based on the requested note type.
@@ -35,6 +38,7 @@ async def generate_notes(
         response = notes_service.generate_by_type(
             filename=request.filename,
             note_type=request.note_type,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -63,12 +67,14 @@ async def generate_notes(
 )
 async def short_notes(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.short_notes(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -100,12 +106,14 @@ async def short_notes(
 )
 async def detailed_notes(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.detailed_notes(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -137,12 +145,14 @@ async def detailed_notes(
 )
 async def flashcards(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.flashcards(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -174,12 +184,14 @@ async def flashcards(
 )
 async def interview_questions(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.interview_questions(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -211,12 +223,14 @@ async def interview_questions(
 )
 async def viva_questions(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.viva_questions(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -248,12 +262,14 @@ async def viva_questions(
 )
 async def mcqs(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.mcqs(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -285,12 +301,14 @@ async def mcqs(
 )
 async def revision_notes(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.revision_notes(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -322,12 +340,14 @@ async def revision_notes(
 )
 async def cheat_sheet(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.cheat_sheet(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -359,12 +379,14 @@ async def cheat_sheet(
 )
 async def mind_map(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.mind_map(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -396,12 +418,14 @@ async def mind_map(
 )
 async def faq(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.faqs(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -433,12 +457,14 @@ async def faq(
 )
 async def exam_preparation(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.exam_preparation(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -470,12 +496,14 @@ async def exam_preparation(
 )
 async def concept_explanation(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.concept_explanation(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -507,12 +535,14 @@ async def concept_explanation(
 )
 async def generate_complete_notes(
     request: NotesRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = notes_service.generate_all(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(

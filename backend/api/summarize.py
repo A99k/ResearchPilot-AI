@@ -2,9 +2,11 @@
 File: backend/api/summarize.py
 """
 
-from fastapi import APIRouter, HTTPException
+from fastapi import APIRouter, Depends, HTTPException
 
+from api.deps.auth import get_current_user
 from core.logger import logger
+from models.user import User
 from models.request_models import SummarizeRequest
 from models.response_models import AIResponse
 from services.summarization_service import summarization_service
@@ -25,6 +27,7 @@ router = APIRouter(
 )
 async def summarize_document(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Generate complete document summary.
@@ -34,6 +37,7 @@ async def summarize_document(
 
         response = summarization_service.summarize(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -62,12 +66,14 @@ async def summarize_document(
 )
 async def executive_summary(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.executive_summary(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -99,12 +105,14 @@ async def executive_summary(
 )
 async def key_findings(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.key_findings(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -136,12 +144,14 @@ async def key_findings(
 )
 async def methodology(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.methodology(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -173,12 +183,14 @@ async def methodology(
 )
 async def limitations(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.limitations(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -210,12 +222,14 @@ async def limitations(
 )
 async def future_work(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.future_work(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -247,12 +261,14 @@ async def future_work(
 )
 async def contribution(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.contribution(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -284,12 +300,14 @@ async def contribution(
 )
 async def abstract(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.abstract(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -321,12 +339,14 @@ async def abstract(
 )
 async def one_line_summary(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.one_line_summary(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -358,12 +378,14 @@ async def one_line_summary(
 )
 async def tldr(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
 
     try:
 
         response = summarization_service.tldr(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(
@@ -395,6 +417,7 @@ async def tldr(
 )
 async def generate_all(
     request: SummarizeRequest,
+    current_user: User = Depends(get_current_user),
 ):
     """
     Generate all summary types in a single request.
@@ -404,6 +427,7 @@ async def generate_all(
 
         response = summarization_service.generate_all(
             filename=request.filename,
+            user_id=current_user.id,
         )
 
         return AIResponse(

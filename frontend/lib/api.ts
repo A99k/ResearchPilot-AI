@@ -6,6 +6,32 @@ export type ApiEnvelope<T> = {
   response?: T;
   data?: Record<string, unknown>;
 };
+export type AuthUser = {
+  id: number;
+  first_name: string;
+  last_name: string;
+  email: string;
+  is_active: boolean;
+  created_at: string;
+};
+
+export type RegisterPayload = {
+  first_name: string;
+  last_name: string;
+  email: string;
+  password: string;
+};
+
+export type LoginPayload = {
+  email: string;
+  password: string;
+};
+
+export type ProfileUpdatePayload = {
+  first_name: string;
+  last_name: string;
+};
+
 export type Citation = { source: string; page: number; chunk: number };
 export type ChatResult = { question: string; answer: string; citations: Citation[]; retrieved_chunks: number };
 export type SearchResponse = {
@@ -19,11 +45,70 @@ export type DeleteResponse = {
   remaining_documents: string[];
 };
 
+const UNSAFE_METHODS = new Set(['POST', 'PUT', 'PATCH', 'DELETE']);
+
+let csrfToken: string | null = null;
+let csrfTokenPromise: Promise<string> | null = null;
+
+async function getCsrfToken(): Promise<string> {
+  if (csrfToken) {
+    const issuedAt = Number(csrfToken.split('.')[0]);
+    const age = Math.floor(Date.now() / 1000) - issuedAt;
+
+    if (Number.isFinite(issuedAt) && age >= 0 && age < 3300) {
+      return csrfToken;
+    }
+
+    csrfToken = null;
+  }
+
+  if (!csrfTokenPromise) {
+    csrfTokenPromise = (async () => {
+      const response = await fetch(API_URL + '/auth/csrf', {
+        method: 'GET',
+        credentials: 'include',
+        cache: 'no-store',
+      });
+
+      if (!response.ok) {
+        throw new Error('Unable to initialize CSRF protection. Please refresh and try again.');
+      }
+
+      const payload: unknown = await response.json();
+
+      if (
+        !payload ||
+        typeof payload !== 'object' ||
+        !('csrf_token' in payload) ||
+        typeof payload.csrf_token !== 'string'
+      ) {
+        throw new Error('The backend returned an invalid CSRF token.');
+      }
+
+      csrfToken = payload.csrf_token;
+      return csrfToken;
+    })().finally(() => {
+      csrfTokenPromise = null;
+    });
+  }
+
+  return csrfTokenPromise;
+}
+
 async function request<T>(path: string, init?: RequestInit): Promise<T> {
   let response: Response;
   try {
+    const method = (init?.method ?? 'GET').toUpperCase();
+    const headers = new Headers(init?.headers);
+
+    if (UNSAFE_METHODS.has(method)) {
+      headers.set('X-CSRF-Token', await getCsrfToken());
+    }
+
     response = await fetch(API_URL + path, {
       ...init,
+      headers,
+      credentials: init?.credentials ?? 'include',
       signal: init?.signal ?? AbortSignal.timeout(120000),
     });
   } catch (error) {
@@ -37,9 +122,24 @@ async function request<T>(path: string, init?: RequestInit): Promise<T> {
   if (!response.ok) {
     const detail = await response.json().catch(() => null);
     console.error('API error', response.status, detail);
-    if (response.status === 404) throw new Error('That endpoint or document could not be found. Refresh the document list and try again.');
-    if (response.status === 400 || response.status === 422) throw new Error('The backend could not process this request. Check the selected document and try again.');
-    throw new Error('Unable to complete your request. The backend may be temporarily unavailable. Please try again.');
+    const message =
+      detail && typeof detail.detail === 'string'
+        ? detail.detail
+        : null;
+
+    if (response.status === 404) {
+      throw new Error(message ?? 'That endpoint or document could not be found.');
+    }
+
+    if ([401, 409, 422].includes(response.status)) {
+      throw new Error(message ?? 'Authentication or validation failed.');
+    }
+
+    if (response.status === 400) {
+      throw new Error(message ?? 'The backend could not process this request.');
+    }
+
+    throw new Error(message ?? 'Unable to complete your request. Please try again.');
   }
 
   let payload: unknown;
@@ -64,6 +164,30 @@ const json = (body: unknown): RequestInit => ({
 });
 
 export const api = {
+  // Authentication
+  register: (payload: RegisterPayload) =>
+    request<AuthUser>('/auth/register', json(payload)),
+
+  login: (payload: LoginPayload) =>
+    request<AuthUser>('/auth/login', json(payload)),
+
+  logout: () =>
+    request<{ success: boolean; message: string }>('/auth/logout', {
+      method: 'POST',
+    }),
+
+  me: () => request<AuthUser>('/auth/me'),
+
+  // User profile
+  getProfile: () => request<AuthUser>('/users/me'),
+
+  updateProfile: (payload: ProfileUpdatePayload) =>
+    request<AuthUser>('/users/me', {
+      method: 'PATCH',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload),
+    }),
+
   health: () => request<{ status: string }>('/health'),
   // The document workspace represents the Chroma index; disk uploads remain on disk after unindexing.
   documents: async (): Promise<string[]> => {

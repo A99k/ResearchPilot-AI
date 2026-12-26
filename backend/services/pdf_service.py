@@ -37,7 +37,7 @@ class PDFService:
 
     # ------------------------------------------------------------------#
 
-    def process_pdf(self, pdf_path: Path) -> List[Document]:
+    def process_pdf(self, pdf_path: Path, user_id: int) -> List[Document]:
         """
         Complete PDF processing pipeline.
 
@@ -57,6 +57,7 @@ class PDFService:
         documents = chunk_manager.create_document_chunks(
             pages=pages,
             filename=pdf_path.name,
+            user_id=user_id,
         )
 
         logger.info(

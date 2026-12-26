@@ -60,6 +60,7 @@ class ImageService:
     def process_image(
         self,
         image_path: Path,
+        user_id: int,
     ) -> List[Document]:
         """
         Complete image processing pipeline.
@@ -94,6 +95,7 @@ class ImageService:
             "source": image_path.name,
             "page": 1,
             "document_type": "image",
+            "user_id": user_id,
         }
 
         documents = (

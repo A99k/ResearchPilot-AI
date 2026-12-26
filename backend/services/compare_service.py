@@ -38,6 +38,7 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
         prompt_template: str,
         system_prompt: str = "You are a Senior AI Research Engineer.",
     ) -> str:
@@ -50,11 +51,11 @@ class CompareService:
         )
 
         context_1 = self.retriever.get_document_context(
-            document_1
+            document_1, user_id
         )
 
         context_2 = self.retriever.get_document_context(
-            document_2
+            document_2, user_id
         )
 
         if not context_1.strip():
@@ -85,11 +86,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> Dict:
 
         comparison = self._generate(
             document_1,
             document_2,
+            user_id,
             COMPARE_PROMPT,
         )
 
@@ -105,11 +108,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             document_1,
             document_2,
+            user_id,
             SIMILARITIES_PROMPT,
         )
 
@@ -119,11 +124,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             document_1,
             document_2,
+            user_id,
             DIFFERENCES_PROMPT,
         )
 
@@ -133,11 +140,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             document_1,
             document_2,
+            user_id,
             METHODOLOGY_COMPARISON_PROMPT,
         )
 
@@ -147,11 +156,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             document_1,
             document_2,
+            user_id,
             RESULT_COMPARISON_PROMPT,
         )
 
@@ -161,11 +172,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             document_1,
             document_2,
+            user_id,
             ADVANTAGES_LIMITATIONS_PROMPT,
         )
 
@@ -175,11 +188,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             document_1,
             document_2,
+            user_id,
             BEST_PAPER_PROMPT,
         )
 
@@ -189,11 +204,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             document_1,
             document_2,
+            user_id,
             TECHNICAL_COMPARISON_PROMPT,
         )
 
@@ -203,11 +220,13 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> str:
 
         return self._generate(
             document_1,
             document_2,
+            user_id,
             COMPARISON_TABLE_PROMPT,
         )
 
@@ -217,6 +236,7 @@ class CompareService:
         self,
         document_1: str,
         document_2: str,
+        user_id: int,
     ) -> Dict:
         """
         Generate complete comparison package.
@@ -233,38 +253,47 @@ class CompareService:
             "executive_comparison": self.compare(
                 document_1,
                 document_2,
+                user_id,
             )["comparison"],
             "similarities": self.similarities(
                 document_1,
                 document_2,
+                user_id,
             ),
             "differences": self.differences(
                 document_1,
                 document_2,
+                user_id,
             ),
             "methodology": self.methodology(
                 document_1,
                 document_2,
+                user_id,
             ),
             "results": self.results(
                 document_1,
                 document_2,
+                user_id,
             ),
             "advantages_limitations": self.advantages_limitations(
                 document_1,
                 document_2,
+                user_id,
             ),
             "best_paper": self.best_paper(
                 document_1,
                 document_2,
+                user_id,
             ),
             "technical_comparison": self.technical_comparison(
                 document_1,
                 document_2,
+                user_id,
             ),
             "comparison_table": self.comparison_table(
                 document_1,
                 document_2,
+                user_id,
             ),
         }
 

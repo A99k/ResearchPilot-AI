@@ -1,17 +1,8 @@
-from .document_service import DocumentService
-from .pdf_service import PDFService
-from .image_service import ImageService
-from .embedding_service import EmbeddingService
-from .retrieval_service import RetrievalService
-from .citation_service import CitationService
-from .llm_service import LLMService
+"""
+Services package.
 
-__all__ = [
-    "DocumentService",
-    "PDFService",
-    "ImageService",
-    "EmbeddingService",
-    "RetrievalService",
-    "CitationService",
-    "LLMService",
-]
+Service classes are imported directly from their respective modules
+to avoid circular imports during package initialization.
+"""
+
+__all__ = []

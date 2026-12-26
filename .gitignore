@@ -187,3 +187,26 @@ uploads/**/*.pdf
 # =============================================================================
 config.local.py
 settings.local.py
+
+# ResearchPilot local data and development backups
+vectordb/
+backups/
+data/uploads/
+data/processed/
+data/temp/
+
+# Temporary source backups
+*.pre_auth
+*.pre_tenant
+*.pre_circular_fix
+*.save
+
+# TypeScript build cache
+*.tsbuildinfo
+
+# Accidental local copies
+backend/page copy.tsx
+*.pre_*
+/e_password
+*.backup
+*.backup
